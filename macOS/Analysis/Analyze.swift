@@ -22,15 +22,18 @@ struct Analysis: Codable {
   let aspect: Double
 }
 
-func metrics(_ image: CGImage) -> (Double, Double) {
+/// A bounded grayscale Laplacian and clipping estimate complement Vision’s aesthetic score.
+func metrics(_ image: CGImage) throws -> (Double, Double) {
   let n = 128
   var buffer = [UInt8](repeating: 0, count: n * n)
-  buffer.withUnsafeMutableBytes { raw in
-    let ctx = CGContext(
-      data: raw.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n,
-      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)
-    ctx?.interpolationQuality = .high
-    ctx?.draw(image, in: CGRect(x: 0, y: 0, width: n, height: n))
+  try buffer.withUnsafeMutableBytes { raw in
+    guard
+      let ctx = CGContext(
+        data: raw.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n,
+        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)
+    else { throw CocoaError(.fileReadCorruptFile) }
+    ctx.interpolationQuality = .high
+    ctx.draw(image, in: CGRect(x: 0, y: 0, width: n, height: n))
   }
   var edge = 0
   var clipped = 0
@@ -61,18 +64,27 @@ func analyze(_ sample: Sample) throws -> Analysis? {
         kCGImageSourceThumbnailMaxPixelSize: 720,
       ] as CFDictionary)
   else { return nil }
-  let a = VNCalculateImageAestheticsScoresRequest()
-  let f = VNGenerateImageFeaturePrintRequest()
-  f.imageCropAndScaleOption = .scaleFit
-  let q = VNDetectFaceCaptureQualityRequest()
-  let c = VNClassifyImageRequest()
-  try VNImageRequestHandler(cgImage: image).perform([a, f, q, c])
-  guard let score = a.results?.first, let feature = f.results?.first, feature.elementType == .float
+  let aesthetics = VNCalculateImageAestheticsScoresRequest()
+  let features = VNGenerateImageFeaturePrintRequest()
+  features.imageCropAndScaleOption = .scaleFit
+  let faceQuality = VNDetectFaceCaptureQualityRequest()
+  let classification = VNClassifyImageRequest()
+  try VNImageRequestHandler(cgImage: image).perform([
+    aesthetics, features, faceQuality, classification,
+  ])
+  guard let score = aesthetics.results?.first, let feature = features.results?.first,
+    feature.elementType == .float
   else { return nil }
-  let vector = feature.data.withUnsafeBytes { bytes in
-    Data(bytes.bindMemory(to: Float.self).map { UInt8(clamping: Int(($0 * 700).rounded()) + 128) })
+  // Keep the signed, quantized vector compatible with the Rust similarity cache.
+  let vector = try feature.data.withUnsafeBytes { bytes in
+    try Data(
+      bytes.bindMemory(to: Float.self).map { value -> UInt8 in
+        guard value.isFinite else { throw CocoaError(.fileReadCorruptFile) }
+        let scaled = (max(-1, min(1, value)) * 700).rounded()
+        return UInt8(clamping: Int(scaled) + 128)
+      })
   }
-  let faces = (q.results ?? []).filter { $0.boundingBox.width > 0.045 }
+  let faces = (faceQuality.results ?? []).filter { $0.boundingBox.width > 0.045 }
   let boxes = faces.map { face in
     let b = face.boundingBox
     return [Double(b.minX), 1 - Double(b.maxY), Double(b.width), Double(b.height)]
@@ -83,8 +95,10 @@ func analyze(_ sample: Sample) throws -> Analysis? {
     weighted += Double(face.faceCaptureQuality ?? 0.3) * width
   }
   let quality = weighted / max(0.001, weights.reduce(0, +))
-  let (detail, exposure) = metrics(image)
-  let labels = (c.results ?? []).filter { $0.confidence > 0.22 }.map { $0.identifier.lowercased() }
+  let (detail, exposure) = try metrics(image)
+  let labels = (classification.results ?? []).filter { $0.confidence > 0.22 }.map {
+    $0.identifier.lowercased()
+  }
   let holiday = labels.contains {
     $0.contains("christmas") || $0.contains("santa_claus") || $0.contains("ornament")
   }
@@ -99,9 +113,24 @@ func analyze(_ sample: Sample) throws -> Analysis? {
 }
 
 @main struct Analyzer {
-  static func main() throws {
+  static func main() {
+    do {
+      try processSamples()
+    } catch {
+      // Do not write filenames, identifiers or image data into launchd output.
+      FileHandle.standardError.write(
+        Data("Preview analysis failed. Check input and cache permissions.\n".utf8))
+      exit(EXIT_FAILURE)
+    }
+  }
+
+  private static func processSamples() throws {
     umask(0o077)
+    guard CommandLine.arguments.count == 2 else { throw CocoaError(.fileNoSuchFile) }
     let cache = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+    guard try cache.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+      throw CocoaError(.fileNoSuchFile)
+    }
     let decoder = JSONDecoder()
     var total = 0
     var failed = 0
@@ -109,11 +138,11 @@ func analyze(_ sample: Sample) throws -> Analysis? {
       let sample = try decoder.decode(Sample.self, from: Data(line.utf8))
       guard UUID(uuidString: sample.id) != nil else { throw CocoaError(.fileReadCorruptFile) }
       try autoreleasepool {
-        guard let a = try? analyze(sample) else {
+        guard let analysis = try? analyze(sample) else {
           failed += 1
           return
         }
-        try JSONEncoder().encode(a).write(
+        try JSONEncoder().encode(analysis).write(
           to: cache.appendingPathComponent(sample.id + ".json"), options: .atomic)
       }
       total += 1

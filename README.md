@@ -1,68 +1,53 @@
 # Keepsake
 
-A local family photo curator for Apple silicon Macs. Rust builds a repeatable selection plan. A native SwiftUI app uses Vision to analyze previews, PhotoKit to add existing originals to albums, and Core Graphics to produce print layouts and wallpapers.
+**A family photo curator for Apple silicon Macs.** Turn a camera roll into a few albums worth revisiting, a sequence of prints, or a wallpaper. Keepsake uses Apple Vision on your Mac to compare similar frames and PhotoKit to organize the photographs you already have.
 
-## Scope
+[Getting started](#build-and-configure) · [Collection recipes](docs/profile.md) · [Monthly updates](docs/operations.md) · [Contributing](CONTRIBUTING.md)
 
-This is a source build for macOS 27 and Photos 12. It assumes the system library lives at `~/Pictures/Photos Library.photoslibrary` and that two adults and one child already have distinct confirmed names in People & Pets. The sample profile contains synthetic dates and captions. Edit your private copy before running a curation.
+![Keepsake’s gallery of travel and seasonal albums with illustrated landscape covers](docs/gallery.png)
 
-Only PhotoKit performs library changes. Keepsake creates ordinary folders and albums, adds references to existing photos, and imports newly rendered JPEGs. Existing favorites, edits, originals and videos stay untouched. PDF copies remain on disk. iCloud Photos can sync album additions and new JPEGs to other devices.
+*The gallery above uses original illustrations and synthetic album data. No personal photographs are included in this repository.*
 
-### Compatibility and privacy
+## From a library to a selection
 
-Apple's public API does not provide the named associations needed here. The catalog reader copies the local catalog and its current transaction log to a private temporary directory, checks for concurrent changes and opens the copy read-only. It uses version-specific tables and preview paths. An OS update may require adapting the reader. A missing person, mismatched library or insufficient cache stops the scan. Verify the plan after any migration.
+1. **Scan.** Read local previews and reuse cached analysis for unchanged images. Vision scores aesthetics and face capture quality. Rust combines those signals with dates, favorites, confirmed People & Pets associations, and location diversity.
+2. **Review.** Browse proposed albums by folder, inspect a photograph, and look through milestone images that have no confirmed child association. A scan changes no Photos memberships.
+3. **Collect.** Add existing assets to regular albums. One photograph can appear in several stories. The update ledger protects deliberate removals and prevents repeat imports.
+4. **Print.** Compose selected images with type, color and whitespace. Export high-quality JPEGs and single-page PDFs for prints, plus portrait JPEGs for wallpapers. Only foreground exports request selected higher-resolution versions.
 
-Preview analysis runs locally. No external model or telemetry service is required. The private cache includes image feature vectors, face rectangles and quality metrics. The Photos database copy can contain sensitive metadata. Use a private account and encrypted storage. The files are not separately encrypted by Keepsake.
+## Before you start
+
+Keepsake currently targets macOS 27 and Photos 12, the system library at `~/Pictures/Photos Library.photoslibrary`, and three named People & Pets entries for two adults and a child. It is a source build configured with a local JSON profile.
+
+PhotoKit handles all library changes. Keepsake never writes to the Photos database, edits originals, removes album memberships or deletes media. iCloud Photos can sync new albums and imported designs to your devices.
+
+**Compatibility matters.** Named associations and cached previews depend on version-specific Photos internals. The reader works from a temporary, read-only snapshot of the catalog and its transaction log. A macOS upgrade can change that format. Review the plan before applying changes after a migration.
 
 ## Build and configure
 
-Install Xcode or matching Command Line Tools with Swift 6, the macOS 27 SDK, and stable Rust with Cargo, rustfmt and Clippy. The first Cargo build fetches the locked Rust dependencies. These commands start in the checkout.
+Install Xcode or Command Line Tools with Swift 6 and the macOS 27 SDK, plus stable Rust with Cargo, rustfmt and Clippy. Run these commands from the checkout.
 
 ```sh
 ./test.sh
 ./build.sh --install
+```
+
+For a first installation, create private settings and map three **confirmed** names in order. Setup refuses to overwrite an existing mapping.
+
+```sh
 umask 077
 state="$HOME/Library/Application Support/Keepsake"
 mkdir -p "$state" "$HOME/Pictures/Keepsake"
-cp -n example.json "$state/profile.json"
+cp -n examples/profile.json "$state/profile.json"
 "$HOME/Applications/Keepsake.app/Contents/MacOS/Engine" --setup
 ```
 
-Setup asks for three exact, confirmed display or full names in the order adult one, adult two, child. It stores the local library and person IDs in `family.json` and refuses to overwrite an existing mapping. If an identity is ambiguous, resolve it in Photos before proceeding. No face matching is trained.
+Edit your private copy of [the profile](docs/profile.md). Replace the example dates, captions and album rules. Open `~/Applications/Keepsake.app`, choose **Scan**, then **Check access** for a read-only PhotoKit preflight. macOS requires full Photos access for album management. Inspect the proposed selections before updating. Use **Verify** to check the results.
 
-Edit `profile.json` in the private state directory. Set the milestone to the child's birth date and `through` to the last day of the initial highlight window. Adjust every date, title, caption and template filter. The optional boost for existing album membership uses the exact title in `reference_album`. The two adults have mask values 1 and 2, the child has 4. Add values for combinations. A mask of 5 means the first adult and child.
+Upgrading an existing installation? Keep your current settings and ledger. Run `./build.sh --install` after quitting Keepsake, then check Photos access again. The installer preserves the previous bundle.
 
-| Rule | Selection |
-| --- | --- |
-| family | Any configured person |
-| exact / include | Exact configured mask / at least that mask |
-| portrait / expression | Single detected face, exact mask, with composition or expression criteria |
-| monthly | Up to the limit for each calendar month |
-| highlights / location | General highlights or geotagged candidates in a date range |
-| holiday | December 24–25 or holiday classification within the configured range |
+## Automation and privacy
 
-Rules use inclusive dates, a unique `Folder/Album` path and a daily cap. Exact masks concern configured family members only. Other people can still appear. The ranker combines aesthetic, lighting, detail, composition, relationship and milestone signals. It reranks for date and location coverage, suppresses bursts and discounts visually similar scenes. These are suggestions. Named associations can contain errors and smiles are only a weak signal.
+The `--scheduled` command only adds missing selections to previously managed albums. It cannot request permission, fetch originals or create new artwork. See [operations and recovery](docs/operations.md) for all commands, local files and troubleshooting.
 
-Design frames use top-left pixel coordinates. They refer to a curated album and may narrow candidates by date prefix or exact mask. Designs with too few eligible photos are skipped. The renderer requests current edited versions only for selected frames. It fits the full photo when a crop would cut through a detected face. A 300 dpi output tag does not guarantee that each source has sufficient resolution for every print size. Inspect enlargements before printing.
-
-## Operation
-
-Open `~/Applications/Keepsake.app`. Use **Scan** to prepare a plan, then **Check access** for a read-only PhotoKit preflight. macOS requires full Photos access for album management. Inspect the proposed counts and the private plan before choosing **Update albums & editions**. **Review** shows locally available milestone images without a confirmed child association. **Verify** checks the current plan and edition receipts. Moving or renaming a managed collection stops further updates to that path.
-
-The app also accepts these arguments through its main executable.
-
-| Mode | Behavior |
-| --- | --- |
-| `--plan` | Refresh local metadata and analyze new or changed previews |
-| `--check` | Match selections to PhotoKit and calculate missing memberships |
-| `--apply` | Apply additions, render editions and import each new JPEG once |
-| `--scheduled` | Update known albums only after a successful foreground run, without prompting or requesting originals |
-| `--verify` | Recompute the plan, check pending additions and validate outputs |
-
-Run scheduling in the signed-in user's graphical session. Use the installed app executable directly as the launchd program with `--scheduled`. The scheduler configuration belongs to the host. A job that cannot access Photos exits with an error. Rebuilding an ad hoc signed app may require a new Photos grant. To use an existing signing identity, set `SIGN_IDENTITY` when building.
-
-Keep the private application state outside version control. The plan and ledger contain asset and collection identifiers. Back up the state and `~/Pictures/Keepsake` together. The ledger records previously added memberships so that deliberate removals are respected. Changes in selections, sources or layout can create a new edition on a subsequent foreground run. Historical albums are additive and the rule limit applies to a selection, not the lifetime size of the album.
-
-## Tests
-
-`./test.sh` uses synthetic metadata and color blocks. It checks ranking, similarity suppression, profile validation, layout geometry, typography, face-safe framing and stable edition keys. It neither requests Photos permission nor reads a real library.
+Analysis uses no external model or telemetry service. Your private catalog, cache, reports and exports stay outside the source tree. Keep them out of bug reports and public commits.

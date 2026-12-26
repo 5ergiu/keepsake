@@ -1,14 +1,8 @@
-use crate::catalog::Photo;
+use crate::photo::Photo;
 use std::collections::{BTreeMap, HashMap};
 pub type Groups<'a> = BTreeMap<String, Vec<&'a Photo>>;
 
 impl Photo {
-    pub fn has(&self, mask: u8) -> bool {
-        self.people & mask == mask
-    }
-    pub fn safe(&self) -> bool {
-        !self.screen && !self.v.document && !self.conflict
-    }
     pub fn portrait(&self) -> bool {
         self.v.aspect < 0.92 && !self.v.boxes.is_empty()
     }
@@ -74,13 +68,15 @@ pub fn pick<'a>(
     while !pool.is_empty() && out.len() < limit {
         let rank = |(p, base, penalty): &(&Photo, f64, f64)| {
             let day = *days.get(&p.day).unwrap_or(&0) as f64;
-            let month = *months.get(&p.day[..7]).unwrap_or(&0) as f64;
+            let month = *months.get(p.month()).unwrap_or(&0) as f64;
             let place = p
                 .location
                 .and_then(|l| areas.get(&l).copied())
                 .unwrap_or_default() as f64;
             base - penalty - 0.066 * day.sqrt() - 0.038 * month.sqrt() - 0.018 * place.sqrt()
         };
+        // Keep the last maximal position, using the catalog ordering and swap removal
+        // that existing plans were built with.
         let best = pool
             .iter()
             .enumerate()
@@ -90,7 +86,7 @@ pub fn pick<'a>(
         let (chosen, _, _) = pool.swap_remove(best);
         out.push(chosen);
         *days.entry(&chosen.day).or_insert(0) += 1usize;
-        *months.entry(&chosen.day[..7]).or_insert(0) += 1usize;
+        *months.entry(chosen.month()).or_insert(0) += 1usize;
         if let Some(l) = chosen.location {
             *areas.entry(l).or_insert(0) += 1usize;
         }
@@ -100,7 +96,7 @@ pub fn pick<'a>(
             {
                 return false;
             }
-            let gap = (chosen.time - p.time).unsigned_abs();
+            let gap = chosen.time.abs_diff(p.time);
             let sim = p.similarity(chosen);
             if sim > 0.966 || (gap <= 120 && sim > 0.86) || (gap <= 8 && sim > 0.68) {
                 return false;
@@ -144,7 +140,7 @@ pub fn albums<'a>(photos: &'a [Photo], profile: &crate::profile::Profile) -> Gro
         let mut out = if matches!(r.kind, Monthly) {
             let mut by_month: BTreeMap<&str, Vec<&Photo>> = BTreeMap::new();
             for p in pool {
-                by_month.entry(&p.day[..7]).or_default().push(p);
+                by_month.entry(p.month()).or_default().push(p);
             }
             by_month
                 .into_values()
@@ -184,6 +180,21 @@ mod tests {
             ["b", "c"]
         );
     }
+    #[test]
+    fn ties_keep_catalog_pick_order_across_extreme_timestamps() {
+        let first = image("first", i64::MIN, vec![1., 0., 0.]);
+        let second = image("second", 0, vec![0., 1., 0.]);
+        let third = image("third", i64::MAX, vec![0., 0., 1.]);
+        let picked = pick([&first, &second, &third], 3, 3);
+        assert_eq!(
+            picked
+                .iter()
+                .map(|photo| photo.id.as_str())
+                .collect::<Vec<_>>(),
+            ["third", "second", "first"]
+        );
+    }
+
     #[test]
     fn safeguards() {
         let mut p = image("p", 0, vec![]);
