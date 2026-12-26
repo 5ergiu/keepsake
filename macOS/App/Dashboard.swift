@@ -68,7 +68,10 @@ struct Dashboard: View {
               case .library: library(plan, width: min(1310, geometry.size.width - 72))
               case .editions: editions(plan)
               case .review: review(plan)
+              case .monthly: Monthly(model: model, palette: palette)
               }
+            } else if section == .monthly && !model.loading {
+              Monthly(model: model, palette: palette)
             } else if model.loading {
               ProgressView("Opening your library…")
                 .frame(maxWidth: .infinity, minHeight: 230)

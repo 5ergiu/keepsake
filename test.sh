@@ -16,7 +16,7 @@ swiftc -swift-version 6 -parse-as-library macOS/Analysis/*.swift -o "$out/Analyz
 swiftc -swift-version 6 macOS/Core/*.swift Tests/Geometry.swift -o "$out/check"
 "$out/check" "$out" "$out/plan.json"
 swiftc -swift-version 6 macOS/Core/*.swift Tests/WorkflowTests.swift -o "$out/workflow"
-"$out/workflow" "$out"
+"$out/workflow" "$out" "$out/plan.json.stories"
 mkdir "$out/cache"
 (
   cd "$out"

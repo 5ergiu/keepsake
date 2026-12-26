@@ -88,7 +88,7 @@ final class Model {
         }
         if !exitWhenDone { monitorProgress() }
         let (message, saved) = try await Task.detached(priority: .utility) {
-          let message = try run(mode)
+          let message = try await run(mode)
           return (message, try? readPlan())
         }.value
         monitoring?.cancel()
@@ -98,11 +98,19 @@ final class Model {
           loading = false
           previewRevision += 1
         }
+        if mode == .scheduled, MonthlyReport.load()?.attention == true {
+          await MonthlyReport.notify()
+        }
         activity = .finished(message)
         report(message)
         if exitWhenDone { exit(0) }
       } catch {
         monitoring?.cancel()
+        if mode == .scheduled {
+          try? MonthlyReport.save(
+            [Date().formatted(), "Update failed", error.localizedDescription], attention: true)
+          await MonthlyReport.notify()
+        }
         activity = .failed(error.localizedDescription)
         report(error.localizedDescription)
         if exitWhenDone { exit(1) }

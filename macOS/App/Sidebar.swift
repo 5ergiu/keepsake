@@ -4,12 +4,14 @@ enum GallerySection: String, CaseIterable {
   case library = "Library"
   case editions = "Editions"
   case review = "Review"
+  case monthly = "Monthly"
 
   var icon: String {
     switch self {
     case .library: "rectangle.stack"
     case .editions: "square.on.square"
     case .review: "calendar"
+    case .monthly: "calendar.badge.clock"
     }
   }
 
@@ -18,6 +20,7 @@ enum GallerySection: String, CaseIterable {
     case .library: "Family library"
     case .editions: "Family editions"
     case .review: "Milestone review"
+    case .monthly: "Monthly updates"
     }
   }
 
@@ -26,6 +29,7 @@ enum GallerySection: String, CaseIterable {
     case .library: "Browse the selections prepared for your Photos albums."
     case .editions: "Prints and wallpapers made from your library."
     case .review: "Milestone photos without a confirmed child association."
+    case .monthly: "Automatic stories, naming and the latest report from this Mac."
     }
   }
 }

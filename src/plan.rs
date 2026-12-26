@@ -16,6 +16,8 @@ struct Album<'a> {
 
 #[derive(Serialize)]
 pub struct Plan<'a> {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    stories: Vec<crate::stories::Story<'a>>,
     photos: usize,
     unique: usize,
     albums: Vec<Album<'a>>,
@@ -24,8 +26,15 @@ pub struct Plan<'a> {
 }
 
 impl<'a> Plan<'a> {
-    pub fn build(photos: &'a [Photo], profile: Profile) -> Result<Self> {
+    pub fn build(
+        photos: &'a [Photo],
+        profile: Profile,
+        window: Option<(&str, &str)>,
+    ) -> Result<Self> {
         let groups = select::albums(photos, &profile);
+        let stories = window
+            .map(|(from, until)| crate::stories::discover(photos, &profile, &groups, from, until))
+            .unwrap_or_default();
         let designs = design::layouts(&groups, profile.designs)?;
         let albums: Vec<_> = groups
             .into_iter()
@@ -45,6 +54,7 @@ impl<'a> Plan<'a> {
             .map(|photo| photo.id.as_str())
             .collect();
         Ok(Self {
+            stories,
             photos: photos.len(),
             unique,
             albums,

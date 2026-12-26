@@ -103,7 +103,7 @@ fn cached_scan_is_repeatable_and_keeps_last_plan_after_catalog_errors() -> Resul
         .to_string(),
     )?;
 
-    scan(&library, &state)?;
+    scan(&library, &state, None)?;
     let plan_path = state.join("plan.json");
     let first = fs::read(&plan_path)?;
     assert_eq!(
@@ -113,23 +113,23 @@ fn cached_scan_is_repeatable_and_keeps_last_plan_after_catalog_errors() -> Resul
             "designs":[], "photos":4, "unique":3, "review":[id(2)]
         })
     );
-    scan(&library, &state)?;
+    scan(&library, &state, None)?;
     assert_eq!(fs::read(&plan_path)?, first);
 
     db.execute_batch("UPDATE zperson SET zmergetargetperson=2 WHERE z_pk=3")?;
-    let stale = scan(&library, &state).unwrap_err();
+    let stale = scan(&library, &state, None).unwrap_err();
     assert!(format!("{stale:#}").contains("configured child"));
     db.execute_batch("UPDATE zperson SET zmergetargetperson=NULL WHERE z_pk=3")?;
     db.execute_batch(
         "UPDATE zasset SET zuuid=(SELECT lower(zuuid) FROM zasset WHERE z_pk=1) WHERE z_pk=2",
     )?;
-    let duplicate = scan(&library, &state).unwrap_err();
+    let duplicate = scan(&library, &state, None).unwrap_err();
     assert!(format!("{duplicate:#}").contains("Duplicate Photos asset ID"));
     db.execute(
         "UPDATE zasset SET zuuid=?1, zdatecreated=9223372036854775807 WHERE z_pk=2",
         [id(2)],
     )?;
-    let malformed = scan(&library, &state).unwrap_err();
+    let malformed = scan(&library, &state, None).unwrap_err();
     assert!(format!("{malformed:#}").contains("Invalid Photos capture date"));
     assert_eq!(fs::read(&plan_path)?, first);
     Ok(())

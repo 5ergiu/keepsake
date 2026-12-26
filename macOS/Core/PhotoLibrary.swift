@@ -13,6 +13,7 @@ struct Library {
   var created = 0, folders = 0, added = 0, imported = 0, skipped = 0
   var log: [String] = []
   let scheduled: Bool
+  private(set) var withheld = Set<String>()
   init(plan: Plan, scheduled: Bool) throws {
     self.scheduled = scheduled
     ledger = try Ledger.load()
@@ -40,6 +41,49 @@ struct Library {
       )
     }
   }
+  // Check ordinary albums across folders before creating a new automatic destination.
+  // Never claim an unmanaged album just because its title or its photos match.
+  mutating func checkDestinations(_ plan: Plan) throws {
+    let fresh = try plan.albums.filter { album in
+      let eligible = try ledger.permits(album, scheduled: scheduled)
+      return eligible && album.storyKey != nil && ledger.collections[album.path] == nil
+    }
+    guard !fresh.isEmpty else { return }
+    let candidates = fresh.map { album in
+      (album.path, Set(album.ids.compactMap { assets[$0]?.localIdentifier }))
+    }
+    let albums = PHAssetCollection.fetchAssetCollections(
+      with: .album, subtype: .albumRegular, options: nil)
+    for index in 0..<albums.count {
+      let existing = albums.object(at: index)
+      for (path, _) in candidates {
+        if let title = existing.localizedTitle,
+          title.caseInsensitiveCompare(String(path.split(separator: "/").last!)) == .orderedSame
+        {
+          withheld.insert(path)
+        }
+      }
+      // Estimated counts can be stale during iCloud sync. Limit enumeration using the
+      // actual PhotoKit result count, then compare only similarly sized collections.
+      let options = PHFetchOptions()
+      options.includeAllBurstAssets = true
+      options.includeHiddenAssets = false
+      let result = PHAsset.fetchAssets(in: existing, options: options)
+      let relevant = candidates.filter { _, ids in
+        min(result.count, ids.count) * 5 >= max(result.count, ids.count) * 4
+      }
+      guard !relevant.isEmpty else { continue }
+      let contents = Set(items(result).map(\.localIdentifier))
+      for (path, ids) in relevant where Self.overlaps(ids, contents) { withheld.insert(path) }
+    }
+    skipped += withheld.count
+    log += withheld.sorted().map { "Review existing album before creating " + $0 }
+  }
+
+  static func overlaps(_ first: Set<String>, _ second: Set<String>) -> Bool {
+    !first.isEmpty && first.intersection(second).count * 5 >= max(first.count, second.count) * 4
+  }
+
   private func check(_ actual: PHCollection?, _ path: String) throws {
     if let id = ledger.collections[path], actual?.localIdentifier != id {
       throw Issue("A managed collection moved or changed. Review \(path) before continuing.")
@@ -74,11 +118,13 @@ struct Library {
     }
     return (root, album)
   }
-  private mutating func resolve(_ path: String) throws -> PHAssetCollection {
+  private mutating func resolve(_ path: String, storyKey: String?) throws -> PHAssetCollection {
+    let newStory = storyKey != nil && ledger.collections[path] == nil
     var (folder, album) = try lookup(path)
+    guard !newStory || album == nil else { throw Issue("A story destination is already occupied.") }
     let parts = path.split(separator: "/").map(String.init)
     if folder == nil {
-      guard !scheduled else { throw Issue("Missing managed folder \(parts[0])") }
+      guard !scheduled || newStory else { throw Issue("Missing managed folder \(parts[0])") }
       let receipt = Mutex<String?>(nil)
       try PHPhotoLibrary.shared().performChangesAndWait {
         let request = PHCollectionListChangeRequest.creationRequestForCollectionList(
@@ -93,7 +139,7 @@ struct Library {
     }
     guard let folder else { throw Issue("Could not verify folder \(parts[0])") }
     if album == nil {
-      guard !scheduled, folder.canPerform(.addContent) else {
+      guard !scheduled || newStory, folder.canPerform(.addContent) else {
         throw Issue("Could not add an album to \(parts[0])")
       }
       let receipt = Mutex<String?>(nil)
@@ -118,6 +164,10 @@ struct Library {
     {
       ledger.collections[parts[0]] = folder.localIdentifier
       ledger.collections[path] = album.localIdentifier
+      if let storyKey {
+        if ledger.storyPaths == nil { ledger.storyPaths = [:] }
+        ledger.storyPaths?[storyKey] = path
+      }
       try ledger.save()
     }
     return album
@@ -140,19 +190,23 @@ struct Library {
   func preflight(_ plan: Plan) throws -> Int {
     var total = 0
     for a in plan.albums {
+      guard !withheld.contains(a.path), try ledger.permits(a, scheduled: scheduled) else {
+        continue
+      }
       let (_, target) = try lookup(a.path)
-      if scheduled && (target == nil || ledger.collections[a.path] == nil) { continue }
       total += delta(a.path, a.ids.compactMap { assets[$0] }, target).count
     }
     if !scheduled { for path in editionPaths { _ = try lookup(path) } }
     return total
   }
-  mutating func append(_ path: String, _ list: [PHAsset]) throws {
-    if scheduled && ledger.collections[path] == nil {
+  mutating func append(_ path: String, _ list: [PHAsset], storyKey: String? = nil) throws {
+    if withheld.contains(path) { return }
+    if scheduled && storyKey == nil && ledger.collections[path] == nil {
       skipped += 1
+      log.append("Foreground setup needed for " + path)
       return
     }
-    let target = try resolve(path)
+    let target = try resolve(path, storyKey: storyKey)
     let new = delta(path, list, target)
     let wanted = Set(new.map(\.localIdentifier))
     if !new.isEmpty {

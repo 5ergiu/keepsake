@@ -31,7 +31,7 @@ struct UpdateBar: View {
       Button("Update") { model.start(.apply) }
     } message: {
       Text(
-        "Keepsake will refresh your selections, add photos to their albums, and export any new editions. Photos may download selected originals for the editions."
+        "Keepsake will refresh selections, create qualifying story albums, add photos and export new editions. Photos may download selected originals for the editions."
       )
     }
   }
