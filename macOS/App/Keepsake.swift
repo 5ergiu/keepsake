@@ -38,7 +38,11 @@ struct Keepsake {
     window.titlebarAppearsTransparent = true
     window.isMovableByWindowBackground = true
     window.contentMinSize = NSSize(width: 865, height: 590)
-    let hosting = NSHostingView(rootView: Dashboard(model: model))
+    let latest = MonthlyReport.load()
+    let needsReview = latest.map { $0.attention || $0.isStale(on: Date()) } ?? false
+    let monthly = needsReview || CommandLine.arguments.contains("--enable-alerts")
+    let hosting = NSHostingView(
+      rootView: Dashboard(model: model, section: monthly ? .monthly : .library))
     hosting.safeAreaRegions = []
     window.contentView = hosting
     let delegate = KeepsakeDelegate(window: window)

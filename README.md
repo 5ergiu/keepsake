@@ -15,6 +15,10 @@
 3. **Collect.** Add existing assets to regular albums. One photograph can appear in several stories. The update ledger protects deliberate removals and prevents repeat imports.
 4. **Print.** Compose selected images with type, color and whitespace. Export high-quality JPEGs and single-page PDFs for prints, plus portrait JPEGs for wallpapers. Only foreground exports request selected higher-resolution versions.
 
+## A new story each month
+
+Open **Monthly** to see how titles were chosen, preview eligible additions and review the last run. Keepsake looks for family days, trips, holidays, milestones and yearly highlights. [Apple Intelligence](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel) can choose an English title from a shortlist on this Mac. Local rules cover unavailable models and unexpected responses. The saved title and Photos collection identifier keep subsequent updates consistent.
+
 ## Before you start
 
 Keepsake currently targets macOS 27 and Photos 12, the system library at `~/Pictures/Photos Library.photoslibrary`, and three named People & Pets entries for two adults and a child. It is a source build configured with a local JSON profile.
@@ -48,6 +52,6 @@ Upgrading an existing installation? Keep your current settings and ledger. Run `
 
 ## Automation and privacy
 
-The `--scheduled` command only adds missing selections to previously managed albums. It cannot request permission, fetch originals or create new artwork. See [operations and recovery](docs/operations.md) for all commands, local files and troubleshooting.
+The `--scheduled` command adds missing selections to managed albums and can create new folders and albums for qualifying automatic stories. It cannot request permission, fetch originals or create new artwork. Set `"automatic_stories": false` in your private profile to keep scheduled updates limited to configured managed albums. See [operations and recovery](docs/operations.md) for all commands, local files and troubleshooting.
 
 Analysis uses no external model or telemetry service. Your private catalog, cache, reports and exports stay outside the source tree. Keep them out of bug reports and public commits.

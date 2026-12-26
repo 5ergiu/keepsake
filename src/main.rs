@@ -6,6 +6,7 @@ mod plan;
 mod profile;
 mod select;
 mod snapshot;
+mod stories;
 
 #[cfg(test)]
 mod tests;
@@ -29,10 +30,25 @@ fn main() -> Result<()> {
     {
         return catalog::setup(&library, &state);
     }
-    scan(&library, &state)
+    let args: Vec<_> = env::args().skip(1).collect();
+    let window = match args.as_slice() {
+        [] => None,
+        [flag, from, until]
+            if flag == "--stories"
+                && profile::is_date(from)
+                && profile::is_date(until)
+                && from.ends_with("-01")
+                && until.ends_with("-01")
+                && from <= until =>
+        {
+            Some((from.as_str(), until.as_str()))
+        }
+        _ => anyhow::bail!("Expected --stories FROM UNTIL with first-of-month dates"),
+    };
+    scan(&library, &state, window)
 }
 
-fn scan(library: &Path, state: &Path) -> Result<()> {
+fn scan(library: &Path, state: &Path, window: Option<(&str, &str)>) -> Result<()> {
     let lock = OpenOptions::new()
         .create(true)
         .write(true)
@@ -46,5 +62,5 @@ fn scan(library: &Path, state: &Path) -> Result<()> {
     let photos = catalog::read(library, state, &profile.reference_album)
         .context("Cannot read the local Photos snapshot. Check the library or macOS version.")?;
     let photos = cache::analyze(library, state, photos, &profile)?;
-    plan::Plan::build(&photos, profile)?.save(state)
+    plan::Plan::build(&photos, profile, window)?.save(state)
 }

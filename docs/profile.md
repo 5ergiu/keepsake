@@ -34,3 +34,19 @@ This rule selects at most two photographs per day and up to twelve over the whol
 ```
 
 Append the rule to `rules`, scan and inspect the new album before applying. Use a foreground update to create a new destination. Monthly runs can then add selections to it. Removing a rule from the profile stops future additions to that album. It preserves all existing memberships.
+
+## Automatic stories
+
+The optional top-level `automatic_stories` setting defaults to `true`. Setting it to `false` stops discovery and updates for automatic stories while preserving existing albums, names and receipts. The configured rules still run.
+
+Only eligible photographs with at least one configured family association contribute. The engine applies the usual burst and similarity filters. It considers the following collections in completed calendar months.
+
+- Child milestones at one, three, six and nine months and each birthday use confirmed associations within three days of the anniversary in that month. Shorter months use their last day.
+- Christmas uses December 24–25. Existing matching holiday rules take priority.
+- One trip per month requires a frequently photographed area on at least ten different days and a cluster of at least five distinct selections over twenty minutes, more than about 80 km away. Locations are approximate. No coordinates are sent to Maps and no city names are inferred.
+- One additional family day per month needs at least six candidates, five distinct selections over thirty minutes and a favorite or a frame with multiple configured people.
+- Yearly highlights require at least three represented months. An existing highlight rule for that year takes priority.
+
+A matching rule category with a single folder supplies the folder name. Otherwise Keepsake uses Travels, Through the Years, Milestones, Holidays or Family Stories. The on-device model receives an event category, count, two yes/no cues for smiles and family members together, and allowed titles. It receives no photos, identifiers, coordinates or personal names. Only an exact title match is accepted. The app adds the date and saves the result. If the model becomes available later, it can choose titles for new stories. Earlier titles remain fixed.
+
+Automatic titles are checked across regular Photos albums. A matching title or an overlap of at least 80% of the larger selection prevents automatic creation. A changed winning day or trip start within the same month cannot repurpose a saved title. Changing the profile never renames or removes existing Photos items.

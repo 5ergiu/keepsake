@@ -9,6 +9,8 @@ use std::{collections::BTreeSet, fs, path::Path};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Profile {
+    #[serde(default = "enabled")]
+    pub automatic_stories: bool,
     pub milestone: String,
     pub through: String,
     pub reference_album: String,
@@ -42,6 +44,10 @@ pub struct Rule {
     pub people: u8,
     pub start: Option<String>,
     pub end: Option<String>,
+}
+
+fn enabled() -> bool {
+    true
 }
 
 impl Profile {
