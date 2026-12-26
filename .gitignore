@@ -3,7 +3,6 @@
 .DS_Store
 *.app/
 *.json
-!example.json
 *.sqlite*
 *.jpg
 *.jpeg
@@ -16,3 +15,6 @@
 *.txt
 *.toml.local
 .env*
+
+!examples/profile.json
+!docs/gallery.png

@@ -1,38 +1,50 @@
+mod cache;
 mod catalog;
 mod design;
+mod photo;
+mod plan;
 mod profile;
 mod select;
+mod snapshot;
+
+#[cfg(test)]
+mod tests;
+
 use anyhow::{Context, Result};
-use serde_json::json;
-use std::{collections::HashSet, fs, path::PathBuf};
+use std::{
+    env,
+    fs::OpenOptions,
+    os::unix::fs::OpenOptionsExt,
+    path::{Path, PathBuf},
+};
 
 fn main() -> Result<()> {
-    let state = PathBuf::from(std::env::var("HOME")?).join("Library/Application Support/Keepsake");
-    if std::env::args().nth(1).as_deref() == Some("--setup") {
-        return catalog::setup(&state);
+    let home = PathBuf::from(env::var_os("HOME").context("HOME is not set")?);
+    let state = home.join("Library/Application Support/Keepsake");
+    let library = home.join("Pictures/Photos Library.photoslibrary");
+    if env::args_os()
+        .nth(1)
+        .as_deref()
+        .is_some_and(|arg| arg == "--setup")
+    {
+        return catalog::setup(&library, &state);
     }
-    let lock = fs::File::create(state.join("scan.lock"))?;
+    scan(&library, &state)
+}
+
+fn scan(library: &Path, state: &Path) -> Result<()> {
+    let lock = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(false)
+        .mode(0o600)
+        .open(state.join("scan.lock"))
+        .context("Cannot open the Keepsake state directory or scan lock")?;
     lock.try_lock().context("Another scan is running")?;
-    let profile: profile::Profile = serde_json::from_slice(&fs::read(state.join("profile.json"))?)?;
-    profile.validate()?;
-    let photos = catalog::scan(&state, &profile)?;
-    let groups = select::albums(&photos, &profile);
-    let unique: HashSet<_> = groups.values().flatten().map(|p| &p.id).collect();
-    let albums: Vec<_> = groups
-        .iter()
-        .map(
-            |(path, list)| json!({"path":path,"ids":list.iter().map(|p|&p.id).collect::<Vec<_>>()}),
-        )
-        .collect();
-    let review: Vec<_> = photos
-        .iter()
-        .filter(|p| p.day == profile.milestone && !p.has(4))
-        .map(|p| &p.id)
-        .collect();
-    let designs = design::layouts(&groups, profile.designs)?;
-    let plan = json!({"photos":photos.len(),"unique":unique.len(),"albums":albums,"designs":designs,"review":review});
-    let mut out = tempfile::NamedTempFile::new_in(&state)?;
-    serde_json::to_writer(&mut out, &plan)?;
-    out.persist(state.join("plan.json"))?;
-    Ok(())
+
+    let profile = profile::Profile::load(state)?;
+    let photos = catalog::read(library, state, &profile.reference_album)
+        .context("Cannot read the local Photos snapshot. Check the library or macOS version.")?;
+    let photos = cache::analyze(library, state, photos, &profile)?;
+    plan::Plan::build(&photos, profile)?.save(state)
 }
