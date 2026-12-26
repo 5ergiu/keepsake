@@ -1,0 +1,906 @@
+{
+  "milestone": "2010-01-01",
+  "through": "2010-01-07",
+  "reference_album": "Camera selects",
+  "rules": [
+    {
+      "path": "Stories/Together",
+      "kind": "exact",
+      "people": 7,
+      "limit": 25,
+      "per_day": 2
+    },
+    {
+      "path": "Stories/Portraits",
+      "kind": "portrait",
+      "people": 4,
+      "limit": 32,
+      "per_day": 3
+    },
+    {
+      "path": "Stories/First months",
+      "kind": "monthly",
+      "people": 4,
+      "limit": 8,
+      "per_day": 2,
+      "start": "2010-01-01",
+      "end": "2010-06-30"
+    },
+    {
+      "path": "Stories/Adult pair",
+      "kind": "exact",
+      "people": 3,
+      "limit": 40,
+      "per_day": 2
+    },
+    {
+      "path": "Stories/Parent one",
+      "kind": "exact",
+      "people": 5,
+      "limit": 30,
+      "per_day": 2
+    },
+    {
+      "path": "Stories/Parent two",
+      "kind": "exact",
+      "people": 6,
+      "limit": 30,
+      "per_day": 2
+    },
+    {
+      "path": "Stories/Winter holiday",
+      "kind": "holiday",
+      "people": 4,
+      "limit": 20,
+      "per_day": 4,
+      "start": "2010-12-01",
+      "end": "2010-12-31"
+    }
+  ],
+  "designs": [
+    {
+      "name": "Arrival",
+      "album": "Stories/Portraits",
+      "frames": [
+        {
+          "rect": [
+            180.0,
+            350.0,
+            3148.0,
+            2840.0
+          ]
+        },
+        {
+          "rect": [
+            180.0,
+            3230.0,
+            820.0,
+            1110.0
+          ]
+        },
+        {
+          "rect": [
+            1040.0,
+            3230.0,
+            820.0,
+            1110.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "A NEW CHAPTER",
+          "font": "AvenirNext-Medium",
+          "size": 72.0,
+          "tracking": 22.0,
+          "color": "574635",
+          "rect": [
+            180.0,
+            120.0,
+            3148.0,
+            135.0
+          ]
+        },
+        {
+          "text": "Welcome",
+          "font": "Baskerville-Italic",
+          "size": 232.0,
+          "tracking": 0.0,
+          "color": "574635",
+          "rect": [
+            1890.0,
+            3450.0,
+            1438.0,
+            330.0
+          ]
+        },
+        {
+          "text": "little one",
+          "font": "Baskerville",
+          "size": 157.0,
+          "tracking": 0.0,
+          "color": "574635",
+          "rect": [
+            1890.0,
+            3780.0,
+            1438.0,
+            250.0
+          ]
+        },
+        {
+          "text": "JANUARY",
+          "font": "AvenirNext-Medium",
+          "size": 58.0,
+          "tracking": 17.0,
+          "color": "574635",
+          "rect": [
+            180.0,
+            4610.0,
+            3148.0,
+            140.0
+          ]
+        }
+      ],
+      "faces": 1,
+      "width": 3508,
+      "height": 4961,
+      "background": "F7F1E8",
+      "ink": "574635",
+      "rules": [
+        [
+          180.0,
+          4510.0,
+          3148.0,
+          3.0
+        ]
+      ],
+      "wallpaper": false,
+      "festive": false
+    },
+    {
+      "name": "Group",
+      "album": "Stories/Together",
+      "frames": [
+        {
+          "rect": [
+            0.0,
+            0.0,
+            4080.0,
+            3520.0
+          ]
+        },
+        {
+          "rect": [
+            4140.0,
+            0.0,
+            1860.0,
+            1730.0
+          ]
+        },
+        {
+          "rect": [
+            4140.0,
+            1790.0,
+            1860.0,
+            1730.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Together",
+          "font": "Baskerville-Italic",
+          "size": 216.0,
+          "tracking": 0.0,
+          "color": "F5ECDD",
+          "rect": [
+            140.0,
+            3570.0,
+            3060.0,
+            350.0
+          ]
+        },
+        {
+          "text": "ONE    /    TWO    /    THREE",
+          "font": "AvenirNext-Medium",
+          "size": 55.0,
+          "tracking": 14.0,
+          "color": "F5ECDD",
+          "rect": [
+            3330.0,
+            3630.0,
+            2480.0,
+            215.0
+          ]
+        }
+      ],
+      "faces": 3,
+      "width": 6000,
+      "height": 4000,
+      "background": "252924",
+      "ink": "F5ECDD",
+      "rules": [],
+      "wallpaper": false,
+      "festive": false
+    },
+    {
+      "name": "Months",
+      "album": "Stories/First months",
+      "frames": [
+        {
+          "rect": [
+            155.0,
+            682.0,
+            971.0,
+            1950.0
+          ],
+          "prefix": "2010-01",
+          "exact": 4
+        },
+        {
+          "rect": [
+            1156.0,
+            998.0,
+            643.0,
+            1450.0
+          ],
+          "prefix": "2010-02",
+          "exact": 4
+        },
+        {
+          "rect": [
+            1829.0,
+            998.0,
+            643.0,
+            1450.0
+          ],
+          "prefix": "2010-03",
+          "exact": 4
+        },
+        {
+          "rect": [
+            2502.0,
+            998.0,
+            643.0,
+            1450.0
+          ],
+          "prefix": "2010-04",
+          "exact": 4
+        },
+        {
+          "rect": [
+            3175.0,
+            998.0,
+            643.0,
+            1450.0
+          ],
+          "prefix": "2010-05",
+          "exact": 4
+        },
+        {
+          "rect": [
+            3848.0,
+            682.0,
+            958.0,
+            1950.0
+          ],
+          "prefix": "2010-06",
+          "exact": 4
+        }
+      ],
+      "labels": [
+        {
+          "text": "Six months",
+          "font": "Baskerville",
+          "size": 246.0,
+          "tracking": -3.0,
+          "color": "393D36",
+          "rect": [
+            100.0,
+            70.0,
+            4761.0,
+            360.0
+          ]
+        },
+        {
+          "text": "JANUARY    —    JUNE",
+          "font": "AvenirNext-Medium",
+          "size": 45.0,
+          "tracking": 11.0,
+          "color": "393D36",
+          "rect": [
+            100.0,
+            440.0,
+            4761.0,
+            100.0
+          ]
+        },
+        {
+          "text": "January",
+          "font": "Baskerville-Italic",
+          "size": 81.0,
+          "tracking": 0.0,
+          "color": "393D36",
+          "rect": [
+            155.0,
+            2682.0,
+            971.0,
+            135.0
+          ]
+        },
+        {
+          "text": "February",
+          "font": "Baskerville-Italic",
+          "size": 81.0,
+          "tracking": 0.0,
+          "color": "393D36",
+          "rect": [
+            1156.0,
+            2498.0,
+            643.0,
+            135.0
+          ]
+        },
+        {
+          "text": "March",
+          "font": "Baskerville-Italic",
+          "size": 81.0,
+          "tracking": 0.0,
+          "color": "393D36",
+          "rect": [
+            1829.0,
+            2498.0,
+            643.0,
+            135.0
+          ]
+        },
+        {
+          "text": "April",
+          "font": "Baskerville-Italic",
+          "size": 81.0,
+          "tracking": 0.0,
+          "color": "393D36",
+          "rect": [
+            2502.0,
+            2498.0,
+            643.0,
+            135.0
+          ]
+        },
+        {
+          "text": "May",
+          "font": "Baskerville-Italic",
+          "size": 81.0,
+          "tracking": 0.0,
+          "color": "393D36",
+          "rect": [
+            3175.0,
+            2498.0,
+            643.0,
+            135.0
+          ]
+        },
+        {
+          "text": "June",
+          "font": "Baskerville-Italic",
+          "size": 81.0,
+          "tracking": 0.0,
+          "color": "393D36",
+          "rect": [
+            3848.0,
+            2682.0,
+            958.0,
+            135.0
+          ]
+        },
+        {
+          "text": "G R O W T H",
+          "font": "AvenirNext-Medium",
+          "size": 57.0,
+          "tracking": 9.0,
+          "color": "393D36",
+          "rect": [
+            100.0,
+            3080.0,
+            4761.0,
+            170.0
+          ]
+        }
+      ],
+      "faces": 1,
+      "width": 4961,
+      "height": 3508,
+      "background": "F8F5ED",
+      "ink": "393D36",
+      "rules": [
+        [
+          155.0,
+          2990.0,
+          4651.0,
+          3.0
+        ]
+      ],
+      "wallpaper": false,
+      "festive": false
+    },
+    {
+      "name": "Companion",
+      "album": "Stories/Parent one",
+      "frames": [
+        {
+          "rect": [
+            170.0,
+            175.0,
+            2260.0,
+            3370.0
+          ]
+        },
+        {
+          "rect": [
+            2650.0,
+            500.0,
+            1180.0,
+            1450.0
+          ]
+        },
+        {
+          "rect": [
+            2650.0,
+            2030.0,
+            1180.0,
+            1450.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "In good company",
+          "font": "Baskerville-Italic",
+          "size": 342.0,
+          "tracking": -2.0,
+          "color": "243E46",
+          "rect": [
+            130.0,
+            3910.0,
+            3740.0,
+            520.0
+          ]
+        },
+        {
+          "text": "PORTRAITS     /     I",
+          "font": "AvenirNext-Medium",
+          "size": 62.0,
+          "tracking": 18.0,
+          "color": "243E46",
+          "rect": [
+            130.0,
+            4500.0,
+            3740.0,
+            180.0
+          ]
+        }
+      ],
+      "faces": 2,
+      "width": 4000,
+      "height": 5000,
+      "background": "E6EDEB",
+      "ink": "243E46",
+      "rules": [
+        [
+          170.0,
+          3780.0,
+          3660.0,
+          3.0
+        ]
+      ],
+      "wallpaper": false,
+      "festive": false
+    },
+    {
+      "name": "Embrace",
+      "album": "Stories/Parent two",
+      "frames": [
+        {
+          "rect": [
+            1570.0,
+            175.0,
+            2260.0,
+            3370.0
+          ]
+        },
+        {
+          "rect": [
+            170.0,
+            500.0,
+            1180.0,
+            1450.0
+          ]
+        },
+        {
+          "rect": [
+            170.0,
+            2030.0,
+            1180.0,
+            1450.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Side by side",
+          "font": "Baskerville-Italic",
+          "size": 342.0,
+          "tracking": -2.0,
+          "color": "704334",
+          "rect": [
+            130.0,
+            3910.0,
+            3740.0,
+            520.0
+          ]
+        },
+        {
+          "text": "PORTRAITS     /     II",
+          "font": "AvenirNext-Medium",
+          "size": 62.0,
+          "tracking": 18.0,
+          "color": "704334",
+          "rect": [
+            130.0,
+            4500.0,
+            3740.0,
+            180.0
+          ]
+        }
+      ],
+      "faces": 2,
+      "width": 4000,
+      "height": 5000,
+      "background": "F5E8DF",
+      "ink": "704334",
+      "rules": [
+        [
+          170.0,
+          3780.0,
+          3660.0,
+          3.0
+        ]
+      ],
+      "wallpaper": false,
+      "festive": false
+    },
+    {
+      "name": "Holiday",
+      "album": "Stories/Winter holiday",
+      "frames": [
+        {
+          "rect": [
+            170.0,
+            750.0,
+            2520.0,
+            3290.0
+          ]
+        },
+        {
+          "rect": [
+            2745.0,
+            750.0,
+            1585.0,
+            1615.0
+          ]
+        },
+        {
+          "rect": [
+            2745.0,
+            2425.0,
+            1585.0,
+            1615.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Winter holiday",
+          "font": "Baskerville",
+          "size": 325.0,
+          "tracking": -4.0,
+          "color": "FDEED6",
+          "rect": [
+            140.0,
+            110.0,
+            4220.0,
+            520.0
+          ]
+        },
+        {
+          "text": "D E C E M B E R",
+          "font": "AvenirNext-Medium",
+          "size": 60.0,
+          "tracking": 10.0,
+          "color": "FDEED6",
+          "rect": [
+            100.0,
+            4110.0,
+            4300.0,
+            235.0
+          ]
+        }
+      ],
+      "faces": 1,
+      "width": 4500,
+      "height": 4500,
+      "background": "183B32",
+      "ink": "FDEED6",
+      "rules": [],
+      "wallpaper": false,
+      "festive": true
+    },
+    {
+      "name": "Early",
+      "album": "Stories/Adult pair",
+      "frames": [
+        {
+          "rect": [
+            170.0,
+            1030.0,
+            1860.0,
+            2210.0
+          ],
+          "prefix": "2007"
+        },
+        {
+          "rect": [
+            2070.0,
+            685.0,
+            1860.0,
+            2210.0
+          ],
+          "prefix": "2008"
+        },
+        {
+          "rect": [
+            3970.0,
+            1030.0,
+            1860.0,
+            2210.0
+          ],
+          "prefix": "2009"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Early days",
+          "font": "Baskerville-Italic",
+          "size": 308.0,
+          "tracking": 0.0,
+          "color": "473F36",
+          "rect": [
+            125.0,
+            90.0,
+            5750.0,
+            510.0
+          ]
+        },
+        {
+          "text": "2007",
+          "font": "AvenirNext-Medium",
+          "size": 70.0,
+          "tracking": 16.0,
+          "color": "473F36",
+          "rect": [
+            170.0,
+            3290.0,
+            1860.0,
+            145.0
+          ]
+        },
+        {
+          "text": "2008",
+          "font": "AvenirNext-Medium",
+          "size": 70.0,
+          "tracking": 16.0,
+          "color": "473F36",
+          "rect": [
+            2070.0,
+            2945.0,
+            1860.0,
+            145.0
+          ]
+        },
+        {
+          "text": "2009",
+          "font": "AvenirNext-Medium",
+          "size": 70.0,
+          "tracking": 16.0,
+          "color": "473F36",
+          "rect": [
+            3970.0,
+            3290.0,
+            1860.0,
+            145.0
+          ]
+        },
+        {
+          "text": "Our story",
+          "font": "Baskerville",
+          "size": 132.0,
+          "tracking": 0.0,
+          "color": "473F36",
+          "rect": [
+            130.0,
+            3590.0,
+            5740.0,
+            240.0
+          ]
+        }
+      ],
+      "faces": 2,
+      "width": 6000,
+      "height": 4000,
+      "background": "F4EDDD",
+      "ink": "473F36",
+      "rules": [],
+      "wallpaper": false,
+      "festive": false
+    },
+    {
+      "name": "Portrait",
+      "album": "Stories/Portraits",
+      "frames": [
+        {
+          "rect": [
+            64.0,
+            833.0,
+            1348.0,
+            1235.0
+          ]
+        },
+        {
+          "rect": [
+            64.0,
+            2094.0,
+            661.0,
+            617.0
+          ]
+        },
+        {
+          "rect": [
+            751.0,
+            2094.0,
+            661.0,
+            617.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Portraits",
+          "font": "Baskerville-Italic",
+          "size": 87.0,
+          "tracking": 0.0,
+          "color": "5B4439",
+          "rect": [
+            64.0,
+            2750.0,
+            1348.0,
+            135.0
+          ]
+        }
+      ],
+      "faces": 1,
+      "width": 1476,
+      "height": 3200,
+      "background": "F0E7DF",
+      "ink": "5B4439",
+      "rules": [],
+      "wallpaper": true,
+      "festive": false
+    },
+    {
+      "name": "Us",
+      "album": "Stories/Together",
+      "frames": [
+        {
+          "rect": [
+            64.0,
+            833.0,
+            1348.0,
+            1235.0
+          ]
+        },
+        {
+          "rect": [
+            64.0,
+            2094.0,
+            661.0,
+            617.0
+          ]
+        },
+        {
+          "rect": [
+            751.0,
+            2094.0,
+            661.0,
+            617.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Us",
+          "font": "Baskerville-Italic",
+          "size": 87.0,
+          "tracking": 0.0,
+          "color": "E2DAD0",
+          "rect": [
+            64.0,
+            2750.0,
+            1348.0,
+            135.0
+          ]
+        }
+      ],
+      "faces": 3,
+      "width": 1476,
+      "height": 3200,
+      "background": "202F32",
+      "ink": "E2DAD0",
+      "rules": [],
+      "wallpaper": true,
+      "festive": false
+    },
+    {
+      "name": "Winter",
+      "album": "Stories/Winter holiday",
+      "frames": [
+        {
+          "rect": [
+            64.0,
+            833.0,
+            1348.0,
+            1235.0
+          ]
+        },
+        {
+          "rect": [
+            64.0,
+            2094.0,
+            661.0,
+            617.0
+          ]
+        },
+        {
+          "rect": [
+            751.0,
+            2094.0,
+            661.0,
+            617.0
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Winter",
+          "font": "Baskerville-Italic",
+          "size": 87.0,
+          "tracking": 0.0,
+          "color": "FAE7C3",
+          "rect": [
+            64.0,
+            2750.0,
+            1348.0,
+            135.0
+          ]
+        }
+      ],
+      "faces": 1,
+      "width": 1476,
+      "height": 3200,
+      "background": "4A1C23",
+      "ink": "FAE7C3",
+      "rules": [],
+      "wallpaper": true,
+      "festive": true
+    }
+  ]
+}
