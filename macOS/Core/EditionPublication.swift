@@ -25,7 +25,8 @@ extension Library {
 
   private static func editionFilename(_ resource: PHAssetResource) -> String? {
     guard resource.type == .photo else { return nil }
-    #if compiler(>=6.3)
+    // Photos 9xx ships with the macOS 27 SDK. A newer compiler can still target an older SDK.
+    #if canImport(Photos, _version: 900)
     if #available(macOS 27, *) {
       return resource.filename
     } else {
